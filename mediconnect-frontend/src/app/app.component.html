@@ -1,0 +1,21 @@
+<div class="mc-shell">
+  <header class="mc-header">
+    <div class="mc-header-title">
+      MediConnect
+      <span class="mc-header-subtitle">small angular front end I hacked together</span>
+    </div>
+    <nav class="mc-header-nav">
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+      <a routerLink="/patient" routerLinkActive="active">Patient</a>
+      <a routerLink="/doctor" routerLinkActive="active">Doctor</a>
+    </nav>
+  </header>
+
+  <main class="mc-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="mc-footer">
+    <span>Backend: NestJS MediConnect API on http://localhost:5000 (JWT secured).</span>
+  </footer>
+</div>

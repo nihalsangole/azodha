@@ -1,0 +1,83 @@
+Stack: Node.js, angular, PostgreSQL, AWS ECS
+
+Theme: Secure, fault-tolerant healthcare microservice
+
+Problem Statement: MediConnect — Patient Appointment & Notes Platform
+You are required to build a small but production-ready healthcare scheduling & clinical notes platform. The system represents a simplified slice of an EMR application and must be implemented with enterprise-grade security, logging, testing, and observability.
+
+The system must support:
+
+• Patient registration
+• Doctor registration
+• Appointment creation
+• Doctor notes
+• Upcoming appointments
+
+Healthcare-Specific Requirements
+1. Security & Data Sensitivity
+• JWT-based authentication with RBAC
+• No PHI (Personally Identifiable Health Information) printed in logs
+• Must maintain audit logs for key operations
+• Input validation & sanitization required
+
+2. Error Handling
+• Errors must be human-readable
+• Must not leak sensitive medical details
+• Prefer structured error objects with codes
+
+3. Data Persistence (PostgreSQL)
+Database schema must include: Patients, Doctors, Appointments, Notes, and AuditLogs.
+Migrations, seeds, relational constraints, and timestamps must be provided.
+
+4. Testing Requirements
+• Mandatory Unit + Integration tests
+• Minimum 90% coverage enforced in CI
+• Critical flows must be fully tested
+
+5. Microservice Architecture Requirements
+• Repository pattern, DTOs, domain separation
+• Circuit breaker for external Insurance Eligibility API
+• Config management, correlation IDs
+• Graceful shutdown handlers
+
+6. Observability & KPIs
+• OpenTelemetry instrumentation required
+• KPIs: API latency, DB latency, error rates, circuit breaker state changes
+• Distributed tracing for appointment creation flow
+
+7. API Documentation
+• Full OpenAPI 3.0 spec required
+• Must include request/response examples, schemas, and error models
+• Swagger UI or ReDoc integration preferred
+
+8. Frontend (Next.js)
+• Patient & Doctor login flows
+• Patient dashboard for upcoming appointments
+• Doctor dashboard to add clinical notes
+• API interactions secured with JWT
+
+9. CI/CD Requirements
+• GitHub Actions CI: lint, test, coverage threshold, Docker build
+• CD: ECS deployment pipeline or documented blueprint
+
+10. Documentation Requirements
+Provide a corporate-quality README including:
+• Architecture overview
+• Setup instructions
+• Healthcare-specific engineering considerations
+• Testing strategy
+• CI/CD pipeline description
+• Observability instrumentation description
+
+Evaluation Rubric
+
+
+• Functional correctness:                         20
+• Code quality:                                             20
+• Security & PHI-safe design:                  15
+• Tests & coverage:                                    15
+• Microservice patterns:                           10
+• Logging & auditability:                           10
+• Observability:                                             5
+• CI/CD:                                                           5
+• Documentation:                                       10

@@ -1,0 +1,15 @@
+import { SetMetadata } from '@nestjs/common';
+
+export const AUDIT_ACTION_KEY = 'auditAction';
+export const AUDIT_ENTITY_KEY = 'auditEntity';
+
+export const Audit = (action: string, entity?: string) => {
+  return (target: any, propertyKey: string, descriptor: PropertyDescriptor) => {
+    SetMetadata(AUDIT_ACTION_KEY, action)(target, propertyKey, descriptor);
+    if (entity) {
+      SetMetadata(AUDIT_ENTITY_KEY, entity)(target, propertyKey, descriptor);
+    }
+    return descriptor;
+  };
+};
+

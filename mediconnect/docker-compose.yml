@@ -1,0 +1,204 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: mediconnect
+      POSTGRES_PASSWORD: mediconnect_secure_password
+      POSTGRES_DB: mediconnect_gateway_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/create-multiple-postgresql-databases.sh:/docker-entrypoint-initdb.d/create-multiple-postgresql-databases.sh
+    ports:
+      - "5432:5432"
+    networks:
+      - mediconnect-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mediconnect"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - mediconnect-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Auth Service (TCP Microservice)
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: auth-service
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USERNAME=mediconnect
+      - DB_PASSWORD=mediconnect_secure_password
+      - DB_DATABASE=mediconnect_gateway_db
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=24h
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - mediconnect-network
+    ports:
+      - "3005:3005"
+
+  # Patient Service (TCP Microservice)
+  patient-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: patient-service
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - PATIENT_DB_HOST=postgres
+      - PATIENT_DB_PORT=5432
+      - PATIENT_DB_USERNAME=mediconnect
+      - PATIENT_DB_PASSWORD=mediconnect_secure_password
+      - PATIENT_DB_DATABASE=mediconnect_patient_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - mediconnect-network
+    ports:
+      - "3001:3001"
+
+  # Doctor Service (TCP Microservice)
+  doctor-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: doctor-service
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - DOCTOR_DB_HOST=postgres
+      - DOCTOR_DB_PORT=5432
+      - DOCTOR_DB_USERNAME=mediconnect
+      - DOCTOR_DB_PASSWORD=mediconnect_secure_password
+      - DOCTOR_DB_DATABASE=mediconnect_doctor_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - mediconnect-network
+    ports:
+      - "3002:3002"
+
+  # Appointment Service (TCP Microservice)
+  appointment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: appointment-service
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - APPOINTMENT_DB_HOST=postgres
+      - APPOINTMENT_DB_PORT=5432
+      - APPOINTMENT_DB_USERNAME=mediconnect
+      - APPOINTMENT_DB_PASSWORD=mediconnect_secure_password
+      - APPOINTMENT_DB_DATABASE=mediconnect_appointment_db
+      - INSURANCE_API_URL=${INSURANCE_API_URL}
+      - INSURANCE_API_KEY=${INSURANCE_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - mediconnect-network
+    ports:
+      - "3003:3003"
+
+  # Notes Service (TCP Microservice - PHI Protected)
+  notes-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: notes-service
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - NOTES_DB_HOST=postgres
+      - NOTES_DB_PORT=5432
+      - NOTES_DB_USERNAME=mediconnect
+      - NOTES_DB_PASSWORD=mediconnect_secure_password
+      - NOTES_DB_DATABASE=mediconnect_notes_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - mediconnect-network
+    ports:
+      - "3004:3004"
+
+  # API Gateway (HTTP REST API)
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api-gateway
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - AUTH_SERVICE_HOST=auth-service
+      - AUTH_SERVICE_PORT=3005
+      - PATIENT_SERVICE_HOST=patient-service
+      - PATIENT_SERVICE_PORT=3001
+      - DOCTOR_SERVICE_HOST=doctor-service
+      - DOCTOR_SERVICE_PORT=3002
+      - APPOINTMENT_SERVICE_HOST=appointment-service
+      - APPOINTMENT_SERVICE_PORT=3003
+      - NOTES_SERVICE_HOST=notes-service
+      - NOTES_SERVICE_PORT=3004
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:4200}
+      - THROTTLE_TTL=60000
+      - THROTTLE_LIMIT=100
+    depends_on:
+      - auth-service
+      - patient-service
+      - doctor-service
+      - appointment-service
+      - notes-service
+      - redis
+    networks:
+      - mediconnect-network
+    ports:
+      - "5000:5000"
+
+  # Jaeger for distributed tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    restart: always
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # Jaeger collector
+    networks:
+      - mediconnect-network
+
+volumes:
+  postgres_data:
+
+networks:
+  mediconnect-network:
+    driver: bridge

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+
+bookstore/
+cwv-nestjs-rbac-tutorial/
+nestjs-authentication-and-authorization/
+pyvot/
+angular-app-example-master/
+
+

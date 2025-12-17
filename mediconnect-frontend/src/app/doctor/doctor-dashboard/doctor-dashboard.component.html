@@ -1,0 +1,65 @@
+<div class="page">
+  <h2>Doctor dashboard</h2>
+
+  <div class="user-box" *ngIf="user">
+    <div><strong>Email:</strong> {{ user.email }}</div>
+    <div><strong>Role:</strong> {{ user.role }}</div>
+  </div>
+
+  <div class="card">
+    <h3>Upcoming appointments</h3>
+    <p class="small-note">
+      Same story as the patient page, I am asking for doctor id manually here.
+    </p>
+
+    <label>
+      Doctor id
+      <input type="text" [(ngModel)]="doctorId" />
+    </label>
+
+    <button (click)="loadAppointments()" [disabled]="loadingAppointments">
+      {{ loadingAppointments ? 'Loading...' : 'Load upcoming appointments' }}
+    </button>
+
+    <div class="error" *ngIf="error">{{ error }}</div>
+
+    <div class="list" *ngIf="upcoming && upcoming.length">
+      <h4>Raw data from API</h4>
+      <pre>{{ upcoming | json }}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Create clinical note</h3>
+    <p class="small-note">
+      This just posts a simple clinical note to the `/notes` endpoint.
+    </p>
+
+    <label>
+      Patient id
+      <input type="text" [(ngModel)]="notePatientId" />
+    </label>
+
+    <label>
+      Appointment id
+      <input type="text" [(ngModel)]="noteAppointmentId" />
+    </label>
+
+    <label>
+      Title
+      <input type="text" [(ngModel)]="noteTitle" />
+    </label>
+
+    <label>
+      Content
+      <textarea rows="4" [(ngModel)]="noteContent"></textarea>
+    </label>
+
+    <button (click)="createNote()" [disabled]="creatingNote">
+      {{ creatingNote ? 'Saving...' : 'Save note' }}
+    </button>
+
+    <div class="msg" *ngIf="noteMessage">{{ noteMessage }}</div>
+    <div class="error" *ngIf="!noteMessage && error">{{ error }}</div>
+  </div>
+</div>

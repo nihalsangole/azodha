@@ -1,0 +1,36 @@
+<div class="page">
+  <h2>Patient dashboard</h2>
+
+  <div class="user-box" *ngIf="user">
+    <div><strong>Email:</strong> {{ user.email }}</div>
+    <div><strong>Role:</strong> {{ user.role }}</div>
+  </div>
+
+  <div class="card">
+    <h3>Upcoming appointments</h3>
+    <p class="small-note">
+      Right now you need to paste your patient id manually. In a nicer version
+      I would fetch it from the API, but this is good enough for the demo.
+    </p>
+
+    <label>
+      Patient id
+      <input type="text" [(ngModel)]="patientId" />
+    </label>
+
+    <button (click)="loadAppointments()" [disabled]="loading">
+      {{ loading ? 'Loading...' : 'Load upcoming appointments' }}
+    </button>
+
+    <div class="error" *ngIf="error">{{ error }}</div>
+
+    <div class="list" *ngIf="upcoming && upcoming.length">
+      <h4>Raw data from API</h4>
+      <pre>{{ upcoming | json }}</pre>
+    </div>
+
+    <div *ngIf="!loading && !error && (!upcoming || !upcoming.length)">
+      <em>No appointments loaded yet.</em>
+    </div>
+  </div>
+</div>

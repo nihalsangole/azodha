@@ -1,0 +1,43 @@
+<div class="login-wrapper">
+  <h1>MediConnect login</h1>
+  <p class="small-note">
+    This is just a simple form that calls the NestJS API on port 5000.
+  </p>
+
+  <form (ngSubmit)="login()" #f="ngForm" class="login-form">
+    <label>
+      Email
+      <input
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        required
+        autocomplete="email"
+      />
+    </label>
+
+    <label>
+      Password
+      <input
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        required
+        autocomplete="current-password"
+      />
+    </label>
+
+    <button type="submit" [disabled]="loading || f.invalid">
+      {{ loading ? 'Signing in...' : 'Sign in' }}
+    </button>
+
+    <div class="error" *ngIf="error">
+      {{ error }}
+    </div>
+  </form>
+
+  <div class="hint">
+    After login, patients go to the patient dashboard and doctors go to the
+    doctor dashboard. I'm not doing fancy stuff here, just basic navigation.
+  </div>
+</div>
